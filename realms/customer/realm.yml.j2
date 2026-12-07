@@ -207,6 +207,17 @@ clients:
       - "{{ level.scope }}"
     {% endfor %}
     fullScopeAllowed: false # Keine Rollen im Token, da die App sie nicht auswertet
+    # Setzt die eigene Client-ID als Audience im Access Token, damit Resource Server Tokens anderer Clients ablehnen können
+    protocolMappers:
+      - name: "audience"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-audience-mapper"
+        consentRequired: false
+        config:
+          included.client.audience: "app"
+          access.token.claim: "true"
+          introspection.token.claim: "true"
+          id.token.claim: "false" # Das ID Token enthält die Client-ID laut OIDC bereits als Audience
     publicClient: true # Setzt "Client authentication" auf False
     standardFlowEnabled: true
     implicitFlowEnabled: false
