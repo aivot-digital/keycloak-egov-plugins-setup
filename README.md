@@ -11,6 +11,10 @@ configuration with `keycloak-config-cli`.
 - `customer` realm for customer identity provider integration
 - clients, roles, users, authentication flows, SMTP settings and realm policies
 
+The client scopes and protocol mappers a template sets on a client are applied
+as a complete list: entries added to that client directly in Keycloak are removed
+on the next setup run. Make such changes in the templates.
+
 ## Local Development
 
 Requirements:
