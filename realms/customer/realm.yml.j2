@@ -172,8 +172,9 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          id.token.claim: "true"
-          access.token.claim: "true"
+          {# Ein Bausteinpseudonym ist ca. 1200 Zeichen lang und steht nur im UserInfo-Response, damit der Access Token nicht zu groß für HTTP-Header wird #}
+          id.token.claim: "{{ 'false' if attribute.attribute_name == 'Bausteinpseudonyme' else 'true' }}"
+          access.token.claim: "{{ 'false' if attribute.attribute_name == 'Bausteinpseudonyme' else 'true' }}"
           claim.name: "{{ attribute.claim_name }}"
           jsonType.label: "String"
           userinfo.token.claim: "true"

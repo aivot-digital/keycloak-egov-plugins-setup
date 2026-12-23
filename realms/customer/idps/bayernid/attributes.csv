@@ -23,3 +23,6 @@ Land,country,uri,country,urn:oid:1.2.40.0.10.2.1.1.225599,country
 Vorname(n),firstName,uri,givenName,urn:oid:2.5.4.42,given_name
 Geburtsort,placeOfBirth,uri,placeOfBirth,urn:oid:1.3.6.1.5.5.7.9.2,place_of_birth
 Staatsangehörigkeit,nationality,uri,nationality,urn:oid:1.2.40.0.10.2.1.1.225577,nationality
+De-Mail-Adresse,deMail,uri,DeMail,urn:oid:1.3.6.1.4.1.55605.70737875.1.1.1.7.1,de_mail
+Freitext-Adresse,freeTextAddress,uri,freeTextAddress,urn:oid:1.3.6.1.4.1.25484.494450.6,free_text_address
+Zwei-Faktor-Authentifizierung,mfa,uri,mfa,urn:oid:1.3.6.1.4.1.25484.494450.7,mfa
