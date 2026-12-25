@@ -172,9 +172,10 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          {# Ein Bausteinpseudonym ist ca. 1200 Zeichen lang und steht nur im UserInfo-Response, damit der Access Token nicht zu groß für HTTP-Header wird #}
-          id.token.claim: "{{ 'false' if attribute.attribute_name == 'Bausteinpseudonyme' else 'true' }}"
-          access.token.claim: "{{ 'false' if attribute.attribute_name == 'Bausteinpseudonyme' else 'true' }}"
+          {# Nur im UserInfo-Response, aus dem Prosuna alle Attribute liest: Bausteinpseudonyme (ca. 1200 Zeichen, zu lang für Tokens in HTTP-Headern) sowie neue Geburts- und Adressdaten. Ältere Claims bleiben unverändert in den Tokens. Die OID ist freeTextAddress. #}
+          {% set in_tokens = attribute.attribute_name not in ['Bausteinpseudonyme', 'Geburtsdatum', 'Geburtsort', 'Geburtsland', 'Geburtsname', 'Anschrift', 'urn:oid:1.3.6.1.4.1.25484.494450.6'] %}
+          id.token.claim: "{{ 'true' if in_tokens else 'false' }}"
+          access.token.claim: "{{ 'true' if in_tokens else 'false' }}"
           claim.name: "{{ attribute.claim_name }}"
           jsonType.label: "String"
           userinfo.token.claim: "true"
