@@ -150,17 +150,17 @@ roles:
           account:
             - "view-profile" # Erlaube Nutzer:innen ihr Profil anzusehen
 
-{# Namen, E-Mail-Adressen, Geburtsdaten und Privatanschriften stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest #}
-{% set userinfo_only_claims = [
-  'given_name', 'family_name', 'birth_name', 'title', 'salutation', 'zusatz_name', 'middle_name', 'nickname',
-  'email', 'org_contact_mail', 'de_mail',
-  'date_of_birth', 'birthdate', 'place_of_birth',
-  'street_and_building', 'zip_code', 'city', 'country', 'community_id', 'free_text_address',
+{# Personenbezogene Daten stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest. In die Tokens kommen nur diese technischen Angaben und die Unternehmensdaten (org_*, ohne Kontaktdaten). Bausteinpseudonyme sind mit ca. 1200 Zeichen außerdem zu lang für Tokens in HTTP-Headern. #}
+{% set token_claims = [
+  'api_version', 'application_id', 'assertion_proved_by', 'mfa', 'trust_level_authentication', 'trust_level_identification',
+  'dataport_identitaetstyp', 'dataport_servicekonto_type',
+  'elster_datenkranz_typ', 'elster_identitaetstyp', 'elster_ist_testkonto', 'elster_datenuebermittler',
 ] %}
 
 # Erstelle die Client-Scopes für die IDPs
 clientScopes:
-  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden Namen, E-Mail-Adresse und Geburtsdatum sonst für jeden IDP in die Tokens schreiben.
+  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden personenbezogene Daten sonst für jeden IDP in die Tokens schreiben.
+  # Dazu gehört auch der Benutzername, der bei BundID und BayernID das bPK2 enthält.
   # Hier müssen alle Mapper der beiden Scopes stehen, da der Import fehlende Mapper entfernt.
   - name: "profile"
     protocol: "openid-connect"
@@ -189,16 +189,15 @@ clientScopes:
         ('locale', 'locale', 'locale'),
         ('updated at', 'updatedAt', 'updated_at'),
       ] %}
-      {% set in_tokens = 'false' if claim in userinfo_only_claims else 'true' %}
       - name: "{{ name }}"
         protocol: "openid-connect"
         protocolMapper: "oidc-usermodel-attribute-mapper"
         consentRequired: false
         config:
           user.attribute: "{{ user_attribute }}"
-          id.token.claim: "{{ in_tokens }}"
-          access.token.claim: "{{ in_tokens }}"
-          introspection.token.claim: "{{ in_tokens }}"
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
           claim.name: "{{ claim }}"
           jsonType.label: "{{ 'long' if claim == 'updated_at' else 'String' }}"
           userinfo.token.claim: "true"
@@ -250,8 +249,7 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          {# Auch Angaben zu Privatpersonen und Bausteinpseudonyme (ca. 1200 Zeichen, zu lang für Tokens in HTTP-Headern) stehen nur im UserInfo-Response #}
-          {% set in_tokens = attribute.claim_name not in userinfo_only_claims and not attribute.claim_name.startswith(('person_', 'elster_pseudonym_')) %}
+          {% set in_tokens = attribute.claim_name in token_claims or (attribute.claim_name.startswith('org_') and not attribute.claim_name.startswith('org_contact_')) %}
           id.token.claim: "{{ 'true' if in_tokens else 'false' }}"
           access.token.claim: "{{ 'true' if in_tokens else 'false' }}"
           claim.name: "{{ attribute.claim_name }}"
