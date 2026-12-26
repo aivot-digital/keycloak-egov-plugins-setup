@@ -150,12 +150,17 @@ roles:
           account:
             - "view-profile" # Erlaube Nutzer:innen ihr Profil anzusehen
 
-{# Namen, E-Mail-Adressen und Freitext-Adressen stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest #}
-{% set userinfo_only_claims = ['given_name', 'family_name', 'birth_name', 'title', 'salutation', 'zusatz_name', 'middle_name', 'nickname', 'email', 'org_contact_mail', 'de_mail', 'free_text_address'] %}
+{# Namen, E-Mail-Adressen, Geburtsdaten und Privatanschriften stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest #}
+{% set userinfo_only_claims = [
+  'given_name', 'family_name', 'birth_name', 'title', 'salutation', 'zusatz_name', 'middle_name', 'nickname',
+  'email', 'org_contact_mail', 'de_mail',
+  'date_of_birth', 'birthdate', 'place_of_birth',
+  'street_and_building', 'zip_code', 'city', 'country', 'community_id', 'free_text_address',
+] %}
 
 # Erstelle die Client-Scopes für die IDPs
 clientScopes:
-  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden Namen und E-Mail-Adresse sonst für jeden IDP in die Tokens schreiben.
+  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden Namen, E-Mail-Adresse und Geburtsdatum sonst für jeden IDP in die Tokens schreiben.
   # Hier müssen alle Mapper der beiden Scopes stehen, da der Import fehlende Mapper entfernt.
   - name: "profile"
     protocol: "openid-connect"
