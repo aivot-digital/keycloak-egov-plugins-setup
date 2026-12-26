@@ -150,10 +150,54 @@ roles:
           account:
             - "view-profile" # Erlaube Nutzer:innen ihr Profil anzusehen
 
+{# Namen, E-Mail-Adressen und Freitext-Adressen stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest #}
+{% set userinfo_only_claims = ['given_name', 'family_name', 'birth_name', 'title', 'salutation', 'zusatz_name', 'middle_name', 'nickname', 'email', 'org_contact_mail', 'de_mail', 'free_text_address'] %}
+
 # Erstelle die Client-Scopes für die IDPs
 clientScopes:
-  # Der Standard-Scope "email" ist immer aktiv und würde die E-Mail-Adresse sonst für jeden IDP in die Tokens schreiben.
-  # Ob sie dort steht, entscheidet nur der Mapper im Scope des jeweiligen IDPs.
+  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden Namen und E-Mail-Adresse sonst für jeden IDP in die Tokens schreiben.
+  # Hier müssen alle Mapper der beiden Scopes stehen, da der Import fehlende Mapper entfernt.
+  - name: "profile"
+    protocol: "openid-connect"
+    protocolMappers:
+      - name: "full name"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-full-name-mapper"
+        consentRequired: false
+        config:
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
+          userinfo.token.claim: "true"
+      {% for name, user_attribute, claim in [
+        ('username', 'username', 'preferred_username'),
+        ('given name', 'firstName', 'given_name'),
+        ('family name', 'lastName', 'family_name'),
+        ('middle name', 'middleName', 'middle_name'),
+        ('nickname', 'nickname', 'nickname'),
+        ('profile', 'profile', 'profile'),
+        ('picture', 'picture', 'picture'),
+        ('website', 'website', 'website'),
+        ('gender', 'gender', 'gender'),
+        ('birthdate', 'birthdate', 'birthdate'),
+        ('zoneinfo', 'zoneinfo', 'zoneinfo'),
+        ('locale', 'locale', 'locale'),
+        ('updated at', 'updatedAt', 'updated_at'),
+      ] %}
+      {% set in_tokens = 'false' if claim in userinfo_only_claims else 'true' %}
+      - name: "{{ name }}"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-usermodel-attribute-mapper"
+        consentRequired: false
+        config:
+          user.attribute: "{{ user_attribute }}"
+          id.token.claim: "{{ in_tokens }}"
+          access.token.claim: "{{ in_tokens }}"
+          introspection.token.claim: "{{ in_tokens }}"
+          claim.name: "{{ claim }}"
+          jsonType.label: "{{ 'long' if claim == 'updated_at' else 'String' }}"
+          userinfo.token.claim: "true"
+      {% endfor %}
   - name: "email"
     protocol: "openid-connect"
     protocolMappers:
@@ -169,7 +213,6 @@ clientScopes:
           claim.name: "email"
           jsonType.label: "String"
           userinfo.token.claim: "true"
-      # Unveränderter Standard-Mapper, der ohne diesen Eintrag beim Import entfernt würde
       - name: "email verified"
         protocol: "openid-connect"
         protocolMapper: "oidc-usermodel-property-mapper"
@@ -202,8 +245,8 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          {# Nur im UserInfo-Response, aus dem Prosuna alle Attribute liest: Bausteinpseudonyme (ca. 1200 Zeichen, zu lang für Tokens in HTTP-Headern) sowie neue personenbezogene Daten. Ältere Claims bleiben unverändert in den Tokens. #}
-          {% set in_tokens = not attribute.user_attribute_name.startswith('person') and attribute.attribute_name not in ['Bausteinpseudonyme', 'EMailAdresse'] and attribute.friendly_name not in ['DeMail', 'freeTextAddress'] %}
+          {# Auch Angaben zu Privatpersonen und Bausteinpseudonyme (ca. 1200 Zeichen, zu lang für Tokens in HTTP-Headern) stehen nur im UserInfo-Response #}
+          {% set in_tokens = attribute.claim_name not in userinfo_only_claims and not attribute.claim_name.startswith(('person_', 'elster_pseudonym_')) %}
           id.token.claim: "{{ 'true' if in_tokens else 'false' }}"
           access.token.claim: "{{ 'true' if in_tokens else 'false' }}"
           claim.name: "{{ attribute.claim_name }}"
