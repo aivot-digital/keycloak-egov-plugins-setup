@@ -150,17 +150,10 @@ roles:
           account:
             - "view-profile" # Erlaube Nutzer:innen ihr Profil anzusehen
 
-{# Personenbezogene Daten stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest. In die Tokens kommen nur diese technischen Angaben und die Unternehmensdaten (org_*, ohne Kontaktdaten). Bausteinpseudonyme sind mit ca. 1200 Zeichen außerdem zu lang für Tokens in HTTP-Headern. #}
-{% set token_claims = [
-  'api_version', 'application_id', 'assertion_proved_by', 'mfa', 'trust_level_authentication', 'trust_level_identification',
-  'dataport_identitaetstyp', 'dataport_servicekonto_type',
-  'elster_datenkranz_typ', 'elster_identitaetstyp', 'elster_ist_testkonto', 'elster_datenuebermittler',
-] %}
-
 # Erstelle die Client-Scopes für die IDPs
 clientScopes:
-  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden personenbezogene Daten sonst für jeden IDP in die Tokens schreiben.
-  # Dazu gehört auch der Benutzername, der bei BundID und BayernID das bPK2 enthält.
+  # Angaben zur Identität stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest, und nie in den Tokens.
+  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden sie sonst für jeden IDP in die Tokens schreiben.
   # Hier müssen alle Mapper der beiden Scopes stehen, da der Import fehlende Mapper entfernt.
   - name: "profile"
     protocol: "openid-connect"
@@ -223,9 +216,9 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "emailVerified"
-          id.token.claim: "true"
-          access.token.claim: "true"
-          introspection.token.claim: "true"
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
           claim.name: "email_verified"
           jsonType.label: "boolean"
           userinfo.token.claim: "true"
@@ -249,9 +242,8 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          {% set in_tokens = attribute.claim_name in token_claims or (attribute.claim_name.startswith('org_') and not attribute.claim_name.startswith('org_contact_')) %}
-          id.token.claim: "{{ 'true' if in_tokens else 'false' }}"
-          access.token.claim: "{{ 'true' if in_tokens else 'false' }}"
+          id.token.claim: "false"
+          access.token.claim: "false"
           claim.name: "{{ attribute.claim_name }}"
           jsonType.label: "String"
           userinfo.token.claim: "true"
