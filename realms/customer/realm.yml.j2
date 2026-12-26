@@ -152,6 +152,76 @@ roles:
 
 # Erstelle die Client-Scopes für die IDPs
 clientScopes:
+  # Angaben zur Identität stehen nur im UserInfo-Response, aus dem Prosuna alle Attribute liest, und nie in den Tokens.
+  # Die Standard-Scopes "profile" und "email" sind immer aktiv und würden sie sonst für jeden IDP in die Tokens schreiben.
+  # Hier müssen alle Mapper der beiden Scopes stehen, da der Import fehlende Mapper entfernt.
+  - name: "profile"
+    protocol: "openid-connect"
+    protocolMappers:
+      - name: "full name"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-full-name-mapper"
+        consentRequired: false
+        config:
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
+          userinfo.token.claim: "true"
+      {% for name, user_attribute, claim in [
+        ('username', 'username', 'preferred_username'),
+        ('given name', 'firstName', 'given_name'),
+        ('family name', 'lastName', 'family_name'),
+        ('middle name', 'middleName', 'middle_name'),
+        ('nickname', 'nickname', 'nickname'),
+        ('profile', 'profile', 'profile'),
+        ('picture', 'picture', 'picture'),
+        ('website', 'website', 'website'),
+        ('gender', 'gender', 'gender'),
+        ('birthdate', 'birthdate', 'birthdate'),
+        ('zoneinfo', 'zoneinfo', 'zoneinfo'),
+        ('locale', 'locale', 'locale'),
+        ('updated at', 'updatedAt', 'updated_at'),
+      ] %}
+      - name: "{{ name }}"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-usermodel-attribute-mapper"
+        consentRequired: false
+        config:
+          user.attribute: "{{ user_attribute }}"
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
+          claim.name: "{{ claim }}"
+          jsonType.label: "{{ 'long' if claim == 'updated_at' else 'String' }}"
+          userinfo.token.claim: "true"
+      {% endfor %}
+  - name: "email"
+    protocol: "openid-connect"
+    protocolMappers:
+      - name: "email"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-usermodel-attribute-mapper"
+        consentRequired: false
+        config:
+          user.attribute: "email"
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
+          claim.name: "email"
+          jsonType.label: "String"
+          userinfo.token.claim: "true"
+      - name: "email verified"
+        protocol: "openid-connect"
+        protocolMapper: "oidc-usermodel-property-mapper"
+        consentRequired: false
+        config:
+          user.attribute: "emailVerified"
+          id.token.claim: "false"
+          access.token.claim: "false"
+          introspection.token.claim: "false"
+          claim.name: "email_verified"
+          jsonType.label: "boolean"
+          userinfo.token.claim: "true"
   {% for level in stork %}
   - name: "{{ level.scope }}"
     description: "{{ level.label }}"
@@ -172,8 +242,8 @@ clientScopes:
         consentRequired: false
         config:
           user.attribute: "{{ attribute.user_attribute_name }}"
-          id.token.claim: "true"
-          access.token.claim: "true"
+          id.token.claim: "false"
+          access.token.claim: "false"
           claim.name: "{{ attribute.claim_name }}"
           jsonType.label: "String"
           userinfo.token.claim: "true"
