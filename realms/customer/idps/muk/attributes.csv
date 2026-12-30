@@ -26,3 +26,27 @@ Datenkranz Typ,elsterDatenkranzTyp,basic,DatenkranzTyp,DatenkranzTyp,elster_date
 Vertrauensniveau Authentifizierung,trustLevelAuthentication,basic,ElsterVertrauensniveauAuthentifizierung,ElsterVertrauensniveauAuthentifizierung,trust_level_authentication
 Identitätstyp (PersTyp),elsterIdentitaetstyp,basic,PersTyp,PersTyp,elster_identitaetstyp
 Datenübermittler Pseudonym ID,elsterDatenuebermittlerPseudonymID,basic,DatenuebermittlerPseudonymId,DatenuebermittlerPseudonymId,elster_datenuebermittler
+E-Mail-Adresse,email,basic,EMailAdresse,EMailAdresse,email
+Testkonto,elsterIstTestkonto,basic,IstTestkonto,IstTestkonto,elster_ist_testkonto
+Betriebsname,orgTradeName,basic,Betriebsname,Betriebsname,org_trade_name
+Unternehmensanschrift: Postfach-Nummer,orgPostboxNumber,xpath,//ekona:Postfach,Unternehmensanschrift,org_postbox_number
+Pseudonym OZG-Plus-Postfach,elsterPseudonymOzgPlusPostfach,xpath,//ekona:Pseudonyme[@empfaenger='urn:governikus:ozg-plus-postfach'],Bausteinpseudonyme,elster_pseudonym_ozg_plus_postfach
+Pseudonym Autorisierungsmodul,elsterPseudonymAutorisierungsmodul,xpath,//ekona:Pseudonyme[@empfaenger='urn:dataport:aut-modul'],Bausteinpseudonyme,elster_pseudonym_autorisierungsmodul
+Inhaber:in oder Privatperson: Vorname,personGivenName,basic,Vorname,Vorname,person_given_name
+Inhaber:in oder Privatperson: Nachname,personFamilyName,basic,Name,Name,person_family_name
+Privatperson: Akademischer Grad,personTitle,basic,AkademischerGrad,AkademischerGrad,person_title
+Privatperson: Namensvorsatz,personNamePrefix,basic,Namensvorsatz,Namensvorsatz,person_name_prefix
+Privatperson: Namenszusatz,personNameSuffix,basic,Namenszusatz,Namenszusatz,person_name_suffix
+Privatperson: Geburtsdatum,personDateOfBirth,basic,Geburtsdatum,Geburtsdatum,person_date_of_birth
+Privatperson: Geburtsort,personPlaceOfBirth,basic,Geburtsort,Geburtsort,person_place_of_birth
+Privatperson: Geburtsland,personCountryOfBirth,basic,Geburtsland,Geburtsland,person_country_of_birth
+Privatperson: Geburtsname,personBirthName,basic,Geburtsname,Geburtsname,person_birth_name
+Anschrift Privatperson: Typ,personAddressType,xpath,//ekona:Typ,Anschrift,person_address_type
+Anschrift Privatperson: Straße,personStreet,xpath,//ekona:Strasse,Anschrift,person_street
+Anschrift Privatperson: Hausnummer,personBuilding,xpath,//ekona:Hausnummer,Anschrift,person_building
+Anschrift Privatperson: Postfach-Nummer,personPostboxNumber,xpath,//ekona:Postfach,Anschrift,person_postbox_number
+Anschrift Privatperson: Postleitzahl,personZipCode,xpath,//ekona:PLZ,Anschrift,person_zip_code
+Anschrift Privatperson: Ort,personCity,xpath,//ekona:Ort,Anschrift,person_city
+Anschrift Privatperson: Ortsteil,personCityDistrict,xpath,//ekona:Ortsteil,Anschrift,person_city_district
+Anschrift Privatperson: Adressergänzung,personAddressAddition,xpath,//ekona:Adressergaenzung,Anschrift,person_address_addition
+Anschrift Privatperson: Land,personCountry,xpath,//ekona:Land,Anschrift,person_country

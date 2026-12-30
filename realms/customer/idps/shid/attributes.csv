@@ -33,3 +33,11 @@ Geburtsort,placeOfBirth,xpath,//p3:Freetext,PlaceOfBirth,place_of_birth
 Unternehmen: E-Mail-Adresse,orgContactMail,xpath,//q1:EmailAddress,LegalEntity,org_contact_mail
 E-Mail-Adresse,email,basic,EmailAddress,EmailAddress,email
 Servicekontotyp,dataportServicekontoType,basic,CitizenProfileType,CitizenProfileType,dataport_servicekonto_type
+Staatsangehörigkeit,nationality,basic,Nationality,Nationality,nationality
+Dokumententyp,documentType,basic,DocumentType,DocumentType,document_type
+Faxnummer,fax,basic,Fax,Fax,fax
+Unternehmen: Faxnummer,orgContactFax,xpath,//q1:Fax,LegalEntity,org_contact_fax
+Vertrauensniveau: Firmenname,orgCompanyNameTrustLevel,xpath,//*[local-name()='VerifiedAttribute'][@AttributeName='OrganizationName'],LegalEntityAssuranceLevel,org_company_name_trust_level
+Vertrauensniveau: Unternehmensanschrift,orgAddressTrustLevel,xpath,//*[local-name()='VerifiedAttribute'][@AttributeName='Address'],LegalEntityAssuranceLevel,org_address_trust_level
+Vertrauensniveau: Registernummer,orgRegisterNumberTrustLevel,xpath,//*[local-name()='VerifiedAttribute'][@AttributeName='CommercialRegistrationNumber'],LegalEntityAssuranceLevel,org_register_number_trust_level
+Vertrauensniveau: Registergericht,orgRegisterCourtTrustLevel,xpath,//*[local-name()='VerifiedAttribute'][@AttributeName='CommercialRegistrationCourt'],LegalEntityAssuranceLevel,org_register_court_trust_level
